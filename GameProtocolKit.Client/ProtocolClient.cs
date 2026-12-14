@@ -8,7 +8,7 @@ namespace GameProtocolKit.Client;
 
 public class ProtocolClient : IDisposable
 {
-    public readonly Action<string> LogFunction;
+    public readonly ILoggerProxy Logger;
     public readonly ClientboundPacketRegistry ClientboundPacketRegistry;
     public readonly ServerboundPacketRegistry ServerboundPacketRegistry;
 
@@ -20,7 +20,7 @@ public class ProtocolClient : IDisposable
     public readonly Func<ProtocolClient, ClientConnectionHandler> ConnectionHandlerConstructor;
 
     public ProtocolClient(
-        Action<string> logFunction,
+        ILoggerProxy logger,
         Action<ClientboundPacketRegistry> registerClientPackets,
         Action<ServerboundPacketRegistry> registerServerPackets,
         string ipAddress,
@@ -28,12 +28,12 @@ public class ProtocolClient : IDisposable
         Func<ProtocolClient, ClientConnectionHandler> connection
     )
     {
-        LogFunction = logFunction;
+        Logger = logger;
         IpAddress = ipAddress;
         Port = port;
 
-        ClientboundPacketRegistry = new ClientboundPacketRegistry(LogFunction, ProtocolSide.Client);
-        ServerboundPacketRegistry = new ServerboundPacketRegistry(LogFunction, ProtocolSide.Client);
+        ClientboundPacketRegistry = new ClientboundPacketRegistry(Logger, ProtocolSide.Client);
+        ServerboundPacketRegistry = new ServerboundPacketRegistry(Logger, ProtocolSide.Client);
 
         registerClientPackets.Invoke(ClientboundPacketRegistry);
         registerServerPackets.Invoke(ServerboundPacketRegistry);
@@ -48,8 +48,6 @@ public class ProtocolClient : IDisposable
         NettyClient = new NettyClient(this);
         NettyClient.StartAsync().Join();
     }
-
-    public void Log(string message) => LogFunction.Invoke(message);
 
     public void Dispose()
     {

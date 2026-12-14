@@ -4,6 +4,7 @@ using DotNetty.Handlers.Tls;
 using DotNetty.Transport.Bootstrapping;
 using DotNetty.Transport.Channels;
 using DotNetty.Transport.Channels.Sockets;
+using GameProtocolKit.Protocol;
 using GameProtocolKit.Protocol.Netty;
 
 namespace GameProtocolKit.Client.Netty;
@@ -13,6 +14,8 @@ public class NettyClient(ProtocolClient client) : IDisposable
     private IChannel channel = null!;
     private IEventLoopGroup group = null!;
     private ClientConnectionHandler connectionHandler = null!;
+
+    private readonly ILoggerProxy Logger = client.Logger;
 
     public async Task StartAsync()
     {
@@ -44,7 +47,7 @@ public class NettyClient(ProtocolClient client) : IDisposable
         try
         {
             var endpoint = new IPEndPoint(IPAddress.Parse(client.IpAddress), client.Port);
-            client.Log($"Attempting connection to {client.IpAddress}:{client.Port}..");
+            Logger.Debug($"Attempting connection to {client.IpAddress}:{client.Port}..");
 
             var connectTask = bootstrap.ConnectAsync(endpoint);
             var timeoutTask = Task.Delay(5000);
@@ -54,20 +57,20 @@ public class NettyClient(ProtocolClient client) : IDisposable
             if (completed == connectTask)
             {
                 channel = await connectTask;
-                client.Log($"Connected to server at {client.IpAddress}:{client.Port}");
+                Logger.Debug($"Connected to server at {client.IpAddress}:{client.Port}");
                 connectionHandler.OnConnected();
                 _ = waitForCloseAsync();
             }
             else
             {
-                client.Log("Failed to connect.. connection timed out");
+                Logger.Error("Failed to connect.. connection timed out");
                 throw new TimeoutException("Connection timed out");
             }
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            client.Log($"Connection failed: {ex.GetType().Name}: {ex.Message}");
-            client.Log(ex.ToString());
+            Logger.Error($"Connection failed: {exception.GetType().Name}: {exception.Message}");
+            Logger.Exception(exception);
             await group.ShutdownGracefullyAsync();
             throw;
         }
@@ -81,7 +84,7 @@ public class NettyClient(ProtocolClient client) : IDisposable
         }
         finally
         {
-            client.Log("Disconnected, event loop shut down");
+            Logger.Verbose("Disconnected, event loop shut down");
             Dispose();
         }
     }

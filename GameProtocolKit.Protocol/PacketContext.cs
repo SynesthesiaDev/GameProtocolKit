@@ -3,15 +3,17 @@ using GameProtocolKit.Protocol.Packets.General;
 
 namespace GameProtocolKit.Protocol;
 
-public class PacketContext(ConnectionHandler connectionHandler, Action<string> logFunction, ProtocolSide side)
+public class PacketContext(ConnectionHandler connectionHandler, ILoggerProxy logger, ProtocolSide side)
 {
     public IChannelHandlerContext ChannelHandlerContext { get; } = connectionHandler.ChannelHandlerContext;
 
     public ConnectionHandler ConnectionHandler { get; } = connectionHandler;
 
+    public readonly ILoggerProxy Logger = logger;
+
     public void SendPacket(IPacket packet)
     {
-        logFunction.Invoke($"({side.ToString()}) ← {packet.GetType().Name}");
+        Logger.Verbose($"({side.ToString()}) ← {packet.GetType().Name}");
         ChannelHandlerContext.Channel.WriteAndFlushAsync(packet);
     }
 
@@ -20,6 +22,6 @@ public class PacketContext(ConnectionHandler connectionHandler, Action<string> l
         SendPacket(new ClientboundDisconnectPacket(reason));
 
         ChannelHandlerContext.CloseAsync();
-        logFunction.Invoke($"({side.ToString()}) Connection closed with reason: {reason}");
+        Logger.Verbose($"({side.ToString()}) Connection closed with reason: {reason}");
     }
 }

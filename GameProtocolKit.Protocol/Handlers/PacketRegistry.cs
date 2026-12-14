@@ -3,10 +3,11 @@ using GameProtocolKit.Protocol.Packets;
 
 namespace GameProtocolKit.Protocol.Handlers;
 
-public class PacketRegistry(Action<string> logFunction, ProtocolSide side)
+public class PacketRegistry(ILoggerProxy logger, ProtocolSide side)
 {
-
     private int idCounter;
+
+    public readonly ILoggerProxy Logger = logger;
 
     private readonly BlitzMap<int, IPacketEntry> idToEntry = new BlitzMap<int, IPacketEntry>();
     private readonly BlitzMap<Type, int> typeToId = new BlitzMap<Type, int>();
@@ -38,7 +39,7 @@ public class PacketRegistry(Action<string> logFunction, ProtocolSide side)
         if (!idToEntry.Get(wrappedPacket.Id, out var entry)) throw new InvalidOperationException($"Unknown packet with ID '{wrappedPacket.Id}'");
 
         var packet = ((IProtocolSerializer)entry.Serializer).Read(wrappedPacket.Data);
-        logFunction.Invoke($"({side.ToString()}) → {packet.GetType().Name}");
+        Logger.Verbose($"({side.ToString()}) → {packet.GetType().Name}");
         entry.Handle(packet, context);
     }
 

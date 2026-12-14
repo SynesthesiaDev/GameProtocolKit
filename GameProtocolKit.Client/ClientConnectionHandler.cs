@@ -19,9 +19,10 @@ public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler
         {
             ProtocolClient.ClientboundPacketRegistry.ProcessPacket(msg, packetContext);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            ProtocolClient.Log($"Failed to read packet ({e})");
+            ProtocolClient.Logger.Error($"Failed to read packet ({exception})");
+            ProtocolClient.Logger.Exception(exception);
         }
         finally
         {
@@ -32,7 +33,7 @@ public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler
     public override void ChannelActive(IChannelHandlerContext context)
     {
         ChannelHandlerContext = context;
-        packetContext = new PacketContext(this, ProtocolClient.Log, ProtocolSide.Client);
+        packetContext = new PacketContext(this, client.Logger, ProtocolSide.Client);
 
         base.ChannelActive(context);
     }
@@ -41,14 +42,14 @@ public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler
     public override void UserEventTriggered(IChannelHandlerContext context, object evt)
     {
         if (evt is TlsHandshakeCompletionEvent tls)
-            Console.WriteLine(tls.IsSuccessful ? "TLS OK" : $"TLS failed: {tls.Exception}");
+            ProtocolClient.Logger.Verbose(tls.IsSuccessful ? "TLS OK" : $"TLS failed: {tls.Exception}");
 
         base.UserEventTriggered(context, evt);
     }
 
     public override void ExceptionCaught(IChannelHandlerContext context, Exception exception)
     {
-        Console.WriteLine($"Pipeline error: {exception}");
+        ProtocolClient.Logger.Exception(exception);
         context.CloseAsync();
     }
 

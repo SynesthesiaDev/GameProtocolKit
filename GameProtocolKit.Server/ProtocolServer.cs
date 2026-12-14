@@ -10,7 +10,7 @@ namespace GameProtocolKit.Server;
 
 public class ProtocolServer : IDisposable
 {
-    public readonly Action<string> LogFunction;
+    public readonly ILoggerProxy Logger;
     public readonly ClientboundPacketRegistry ClientboundPacketRegistry;
     public readonly ServerboundPacketRegistry ServerboundPacketRegistry;
 
@@ -27,19 +27,19 @@ public class ProtocolServer : IDisposable
     public ProtocolServer(
         string ip,
         int port,
-        Action<string> logFunction,
+        ILoggerProxy logger,
         Action<ClientboundPacketRegistry> registerClientPackets,
         Action<ServerboundPacketRegistry> registerServerPackets,
         Func<ProtocolServer, ConnectionHandler> connection
     )
     {
-        LogFunction = logFunction;
+        Logger = logger;
         IpAddress = ip;
         Port = port;
         ConnectionHandlerConstructor = connection;
 
-        ClientboundPacketRegistry = new ClientboundPacketRegistry(LogFunction, ProtocolSide.Server);
-        ServerboundPacketRegistry = new ServerboundPacketRegistry(LogFunction, ProtocolSide.Server);
+        ClientboundPacketRegistry = new ClientboundPacketRegistry(Logger, ProtocolSide.Server);
+        ServerboundPacketRegistry = new ServerboundPacketRegistry(Logger, ProtocolSide.Server);
         registerClientPackets.Invoke(ClientboundPacketRegistry);
         registerServerPackets.Invoke(ServerboundPacketRegistry);
 
@@ -53,22 +53,20 @@ public class ProtocolServer : IDisposable
         NettyServer.StartAsync().Join();
     }
 
-    public void Log(string message) => LogFunction.Invoke(message);
-
     public static Builder New() => new Builder();
 
     public class Builder
     {
-        private Action<string> logFunction = Console.WriteLine;
+        private ILoggerProxy loggerProxy = ConsoleLoggerProxy.INSTANCE;
         private Action<ClientboundPacketRegistry> clientPackets = _ => { };
         private Action<ServerboundPacketRegistry> serverPackets = _ => { };
         private string serverIp = "0.0.0.0";
         private int serverPort = 58730;
         private Func<ProtocolServer, ConnectionHandler>? connectionConstructor;
 
-        public Builder Log(Action<string> log)
+        public Builder Logger(ILoggerProxy logProxy)
         {
-            logFunction = log;
+            loggerProxy = logProxy;
             return this;
         }
 
@@ -106,7 +104,7 @@ public class ProtocolServer : IDisposable
         {
             return connectionConstructor == null
                 ? throw new ArgumentException($"ConnectionHandler constructor was not supplied", nameof(connectionConstructor))
-                : new ProtocolServer(serverIp, serverPort, logFunction, clientPackets, serverPackets, connectionConstructor);
+                : new ProtocolServer(serverIp, serverPort, loggerProxy, clientPackets, serverPackets, connectionConstructor);
         }
     }
 

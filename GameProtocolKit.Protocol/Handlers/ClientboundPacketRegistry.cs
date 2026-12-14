@@ -5,7 +5,7 @@ namespace GameProtocolKit.Protocol.Handlers;
 
 public class ClientboundPacketRegistry : PacketRegistry
 {
-    public ClientboundPacketRegistry(Action<string> logFunction, ProtocolSide side): base(logFunction, side)
+    public ClientboundPacketRegistry(ILoggerProxy logger, ProtocolSide side): base(logger, side)
     {
         Register(ClientboundHandshakeResponsePacket.SERIALIZER);
         Register(ClientboundDisconnectPacket.SERIALIZER);

@@ -4,7 +4,7 @@ namespace GameProtocolKit.Protocol.Handlers;
 
 public class ServerboundPacketRegistry : PacketRegistry
 {
-    public ServerboundPacketRegistry(Action<string> logFunction, ProtocolSide side) : base(logFunction, side)
+    public ServerboundPacketRegistry(ILoggerProxy logger, ProtocolSide side) : base(logger, side)
     {
         Register(ServerboundHandshakeRequestPacket.SERIALIZER);
     }

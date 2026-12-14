@@ -22,7 +22,7 @@ public class NettyServer(ProtocolServer protocolServer)
             workerGroup.ShutdownGracefullyAsync()
         ).Then(() =>
         {
-            ProtocolServer.Log("Netty server shutdown gracefully");
+            ProtocolServer.Logger.Verbose("Netty server shutdown gracefully");
         });
     }
 
@@ -53,7 +53,7 @@ public class NettyServer(ProtocolServer protocolServer)
             var endPoint = new IPEndPoint(IPAddress.Parse(ProtocolServer.IpAddress), ProtocolServer.Port);
             IChannel boundChannel = await bootstrap.BindAsync(endPoint);
 
-            ProtocolServer.Log($"Server started with ip {ProtocolServer.IpAddress} and port {ProtocolServer.Port}");
+            ProtocolServer.Logger.Info($"Server started with ip {ProtocolServer.IpAddress} and port {ProtocolServer.Port}");
 
             await boundChannel.CloseCompletion;
         }

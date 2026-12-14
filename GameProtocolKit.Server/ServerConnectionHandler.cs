@@ -25,7 +25,7 @@ public abstract class ServerConnectionHandler(ProtocolServer server) : Connectio
         }
         catch (Exception exception)
         {
-            ProtocolServer.Log($"Failed to read packet with id {msg.Id} ({exception})");
+            ProtocolServer.Logger.Error($"Failed to read packet with id {msg.Id} ({exception})");
         }
         finally
         {
@@ -55,7 +55,7 @@ public abstract class ServerConnectionHandler(ProtocolServer server) : Connectio
     public override void ChannelActive(IChannelHandlerContext context)
     {
         ChannelHandlerContext = context;
-        packetContext = new PacketContext(this, ProtocolServer.LogFunction, ProtocolSide.Server);
+        packetContext = new PacketContext(this, ProtocolServer.Logger, ProtocolSide.Server);
         base.ChannelActive(context);
     }
 }

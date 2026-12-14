@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using GameProtocolKit.Client;
+using GameProtocolKit.Protocol;
 
 namespace Testing.Client;
 
@@ -10,7 +11,7 @@ internal class TestingClient
         Console.OutputEncoding = Encoding.UTF8;
         var client = new ProtocolClient
         (
-            Console.WriteLine,
+            ConsoleLoggerProxy.INSTANCE,
             _ => {},
             _ => {},
             "127.0.0.1",
