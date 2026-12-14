@@ -43,6 +43,8 @@ public class ProtocolClient : IDisposable
         ConnectionHandlerConstructor = connection;
     }
 
+    public static ProtocolClientBuilder Builder() => new ProtocolClientBuilder();
+
     public void Start()
     {
         NettyClient = new NettyClient(this);

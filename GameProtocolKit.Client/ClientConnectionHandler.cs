@@ -1,12 +1,11 @@
-﻿using DotNetty.Handlers.Tls;
-using DotNetty.Transport.Channels;
+﻿using DotNetty.Transport.Channels;
 using GameProtocolKit.Protocol;
 using GameProtocolKit.Protocol.Packets;
 using GameProtocolKit.Protocol.Packets.Handshake;
 
 namespace GameProtocolKit.Client;
 
-public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler
+public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler(client.Logger)
 {
     public override IChannelHandlerContext ChannelHandlerContext { get; set; } = null!;
     public readonly ProtocolClient ProtocolClient = client;
@@ -21,8 +20,8 @@ public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler
         }
         catch (Exception exception)
         {
-            ProtocolClient.Logger.Error($"Failed to read packet ({exception})");
-            ProtocolClient.Logger.Exception(exception);
+            Logger.Error($"Failed to read packet ({exception})");
+            Logger.Exception(exception);
         }
         finally
         {
@@ -33,27 +32,12 @@ public class ClientConnectionHandler(ProtocolClient client) : ConnectionHandler
     public override void ChannelActive(IChannelHandlerContext context)
     {
         ChannelHandlerContext = context;
-        packetContext = new PacketContext(this, client.Logger, ProtocolSide.Client);
+        packetContext = new PacketContext(this, ProtocolClient.Logger, ProtocolSide.Client);
 
         base.ChannelActive(context);
     }
 
-
-    public override void UserEventTriggered(IChannelHandlerContext context, object evt)
-    {
-        if (evt is TlsHandshakeCompletionEvent tls)
-            ProtocolClient.Logger.Verbose(tls.IsSuccessful ? "TLS OK" : $"TLS failed: {tls.Exception}");
-
-        base.UserEventTriggered(context, evt);
-    }
-
-    public override void ExceptionCaught(IChannelHandlerContext context, Exception exception)
-    {
-        ProtocolClient.Logger.Exception(exception);
-        context.CloseAsync();
-    }
-
-    public void OnConnected()
+    public virtual void OnConnected()
     {
         packetContext.SendPacket(new ServerboundHandshakeRequestPacket(GameProtocolKitConstants.PROTOCOL_VERSION));
     }

@@ -7,7 +7,7 @@ public static class ClientHandshakeHandlers
 {
     public static void HandleHandshake(ClientboundHandshakeResponsePacket clientboundHandshakeResponsePacket, PacketContext packetContext)
     {
-        Console.WriteLine($"Got handshake response from server, protocol version: {clientboundHandshakeResponsePacket.ServerProtocolVersion}");
+        packetContext.Logger.Info($"Got handshake response from server, protocol version: {clientboundHandshakeResponsePacket.ServerProtocolVersion}");
     }
 
 

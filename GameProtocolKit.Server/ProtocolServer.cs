@@ -53,60 +53,7 @@ public class ProtocolServer : IDisposable
         NettyServer.StartAsync().Join();
     }
 
-    public static Builder New() => new Builder();
-
-    public class Builder
-    {
-        private ILoggerProxy loggerProxy = ConsoleLoggerProxy.INSTANCE;
-        private Action<ClientboundPacketRegistry> clientPackets = _ => { };
-        private Action<ServerboundPacketRegistry> serverPackets = _ => { };
-        private string serverIp = "0.0.0.0";
-        private int serverPort = 58730;
-        private Func<ProtocolServer, ConnectionHandler>? connectionConstructor;
-
-        public Builder Logger(ILoggerProxy logProxy)
-        {
-            loggerProxy = logProxy;
-            return this;
-        }
-
-        public Builder IpAddress(string ipAddress)
-        {
-            serverIp = ipAddress;
-            return this;
-        }
-
-        public Builder Port(int port)
-        {
-            serverPort = port;
-            return this;
-        }
-
-        public Builder ConnectionHandlerConstructor(Func<ProtocolServer, ConnectionHandler> constructor)
-        {
-            connectionConstructor = constructor;
-            return this;
-        }
-
-        public Builder RegisterClientboundPackets(Action<ClientboundPacketRegistry> action)
-        {
-            clientPackets = action;
-            return this;
-        }
-
-        public Builder RegisterServerboundPackets(Action<ServerboundPacketRegistry> action)
-        {
-            serverPackets = action;
-            return this;
-        }
-
-        public ProtocolServer Build()
-        {
-            return connectionConstructor == null
-                ? throw new ArgumentException($"ConnectionHandler constructor was not supplied", nameof(connectionConstructor))
-                : new ProtocolServer(serverIp, serverPort, loggerProxy, clientPackets, serverPackets, connectionConstructor);
-        }
-    }
+    public static ProtocolServerBuilder Builder() => new ProtocolServerBuilder();
 
     public void Dispose()
     {
