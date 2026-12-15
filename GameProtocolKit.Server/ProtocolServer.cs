@@ -16,6 +16,7 @@ public class ProtocolServer : IDisposable
 
     public readonly string IpAddress;
     public readonly int Port;
+    public readonly int GameProtocolVersion;
 
     //TODO load from file if enabled
     public readonly X509Certificate2 Certificate = CryptoUtils.CreateCertificate();
@@ -30,13 +31,15 @@ public class ProtocolServer : IDisposable
         ILoggerProxy logger,
         Action<ClientboundPacketRegistry> registerClientPackets,
         Action<ServerboundPacketRegistry> registerServerPackets,
-        Func<ProtocolServer, ConnectionHandler> connection
+        Func<ProtocolServer, ConnectionHandler> connection,
+        int gameProtocolVersion
     )
     {
         Logger = logger;
         IpAddress = ip;
         Port = port;
         ConnectionHandlerConstructor = connection;
+        GameProtocolVersion = gameProtocolVersion;
 
         ClientboundPacketRegistry = new ClientboundPacketRegistry(Logger, ProtocolSide.Server);
         ServerboundPacketRegistry = new ServerboundPacketRegistry(Logger, ProtocolSide.Server);

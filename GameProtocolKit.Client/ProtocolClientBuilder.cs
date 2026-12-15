@@ -10,7 +10,15 @@ public class ProtocolClientBuilder
     private Action<ServerboundPacketRegistry> serverPackets = _ => { };
     private string serverIp = "127.0.0.1";
     private int serverPort = 58730;
-    private Func<ProtocolClient, ClientConnectionHandler> connectionConstructor = client => new ClientConnectionHandler(client);
+    private int gameProtocolVersion = -1;
+    private Func<ProtocolClient, ClientConnectionHandler>? connectionConstructor;
+
+
+    public ProtocolClientBuilder GameProtocolVersion(int protocolVersion)
+    {
+        gameProtocolVersion = protocolVersion;
+        return this;
+    }
 
 
     public ProtocolClientBuilder Logger(ILoggerProxy logProxy)
@@ -51,6 +59,10 @@ public class ProtocolClientBuilder
 
     public ProtocolClient Build()
     {
-        return new ProtocolClient(logger, clientPackets, serverPackets, serverIp, serverPort, connectionConstructor);
+        if (gameProtocolVersion == -1) throw new ArgumentException("Game protocol version was not supplied");
+
+        return connectionConstructor == null
+            ? throw new ArgumentException("ConnectionHandler constructor was not supplied", nameof(connectionConstructor))
+            : new ProtocolClient(logger, clientPackets, serverPackets, serverIp, serverPort, connectionConstructor, gameProtocolVersion);
     }
 }

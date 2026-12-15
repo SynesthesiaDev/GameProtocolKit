@@ -7,7 +7,7 @@ public class ClientboundPacketRegistry : PacketRegistry
 {
     public ClientboundPacketRegistry(ILoggerProxy logger, ProtocolSide side): base(logger, side)
     {
-        Register(ClientboundHandshakeResponsePacket.SERIALIZER);
-        Register(ClientboundDisconnectPacket.SERIALIZER);
+        Register(ClientboundHandshakeResponsePacket.SERIALIZER, ConnectionPhase.Handshake);
+        Register(ClientboundHandshakeDisconnectPacket.SERIALIZER, ConnectionPhase.Handshake);
     }
 }

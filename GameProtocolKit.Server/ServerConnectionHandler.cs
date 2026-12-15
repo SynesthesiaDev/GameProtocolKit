@@ -1,6 +1,7 @@
 ﻿using DotNetty.Transport.Channels;
 using GameProtocolKit.Protocol;
 using GameProtocolKit.Protocol.Packets;
+using Synesthesia.Utils.Time;
 
 namespace GameProtocolKit.Server;
 
@@ -11,16 +12,33 @@ namespace GameProtocolKit.Server;
 /// <param name="server"></param>
 public abstract class ServerConnectionHandler(ProtocolServer server) : ConnectionHandler(server.Logger)
 {
-    public override IChannelHandlerContext ChannelHandlerContext { get; set; } = null!;
     private PacketContext packetContext = null!;
-
     public readonly ProtocolServer ProtocolServer = server;
+
+    public override IChannelHandlerContext ChannelHandlerContext { get; set; } = null!;
+
+    public ConnectionPhase ConnectionPhase
+    {
+        get;
+        private set
+        {
+            field = value;
+            Logger.Verbose($"Connection phase switched to {field}");
+        }
+    } = ConnectionPhase.Handshake;
+
+    public TimeSpan Ping { get; set; } = 0.Milliseconds;
+
+    public void FinishHandshake()
+    {
+        ConnectionPhase = ConnectionPhase.Gameplay;
+    }
 
     protected override void ChannelRead0(IChannelHandlerContext ctx, WrappedPacket msg)
     {
         try
         {
-            ProtocolServer.ServerboundPacketRegistry.ProcessPacket(msg, packetContext);
+            ProtocolServer.ServerboundPacketRegistry.ProcessPacket(msg, packetContext, ConnectionPhase);
         }
         catch (Exception exception)
         {

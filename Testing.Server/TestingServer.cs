@@ -13,8 +13,7 @@ internal class TestingServer
             .IpAddress("0.0.0.0")
             .Port(32251)
             .ConnectionHandlerConstructor(server => new ConnectionPlayer(server))
-            .RegisterClientboundPackets(registry => {})
-            .RegisterServerboundPackets(registry => {})
+            .GameProtocolVersion(0)
             .Build();
 
         server.Start();

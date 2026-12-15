@@ -19,7 +19,7 @@ public class PacketContext(ConnectionHandler connectionHandler, ILoggerProxy log
 
     public void Disconnect(string reason)
     {
-        SendPacket(new ClientboundDisconnectPacket(reason));
+        SendPacket(new ClientboundHandshakeDisconnectPacket(reason));
 
         ChannelHandlerContext.CloseAsync();
         Logger.Verbose($"({side.ToString()}) Connection closed with reason: {reason}");

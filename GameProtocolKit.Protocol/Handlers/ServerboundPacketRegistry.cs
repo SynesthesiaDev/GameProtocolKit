@@ -6,6 +6,6 @@ public class ServerboundPacketRegistry : PacketRegistry
 {
     public ServerboundPacketRegistry(ILoggerProxy logger, ProtocolSide side) : base(logger, side)
     {
-        Register(ServerboundHandshakeRequestPacket.SERIALIZER);
+        Register(ServerboundHandshakeRequestPacket.SERIALIZER, ConnectionPhase.Handshake);
     }
 }

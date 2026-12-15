@@ -14,6 +14,7 @@ public class ProtocolClient : IDisposable
 
     public readonly string IpAddress;
     public readonly int Port;
+    public readonly int GameProtocolVersion;
 
     public NettyClient? NettyClient { get; set; }
 
@@ -25,12 +26,14 @@ public class ProtocolClient : IDisposable
         Action<ServerboundPacketRegistry> registerServerPackets,
         string ipAddress,
         int port,
-        Func<ProtocolClient, ClientConnectionHandler> connection
+        Func<ProtocolClient, ClientConnectionHandler> connection,
+        int gameProtocolVersion
     )
     {
         Logger = logger;
         IpAddress = ipAddress;
         Port = port;
+        GameProtocolVersion = gameProtocolVersion;
 
         ClientboundPacketRegistry = new ClientboundPacketRegistry(Logger, ProtocolSide.Client);
         ServerboundPacketRegistry = new ServerboundPacketRegistry(Logger, ProtocolSide.Client);
