@@ -14,14 +14,14 @@ public class PacketContext(ConnectionHandler connectionHandler, ILoggerProxy log
     public void SendPacket(IPacket packet)
     {
         Logger.Verbose($"({side.ToString()}) ← {packet.GetType().Name}");
-        ChannelHandlerContext.Channel.WriteAndFlushAsync(packet);
+        _ = ChannelHandlerContext.Channel.WriteAndFlushAsync(packet);
     }
 
     public void Disconnect(string reason)
     {
         SendPacket(new ClientboundHandshakeDisconnectPacket(reason));
 
-        ChannelHandlerContext.CloseAsync();
+        _ = ChannelHandlerContext.CloseAsync();
         Logger.Verbose($"({side.ToString()}) Connection closed with reason: {reason}");
     }
 }

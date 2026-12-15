@@ -8,7 +8,9 @@ public static class ClientHandshakeHandlers
 {
     public static void HandleHandshake(ClientboundHandshakeResponsePacket packet, PacketContext packetContext)
     {
-        packetContext.Logger.Info($"Got handshake response from server, protocol version: {packet.ServerProtocolVersion}");
+        packetContext.Logger.Info($"Got handshake response from server, protocol version: {packet.ServerProtocolVersion}, game version: {packet.GameProtocolVersion}");
+        packetContext.ConnectionHandler.AsClientHandler().FinishHandshake();
+
     }
 
     public static void HandleDisconnect(ClientboundHandshakeDisconnectPacket packet, PacketContext context)

@@ -1,6 +1,8 @@
 ﻿using DotNetty.Transport.Channels;
+using Faster.Map.Core;
 using GameProtocolKit.Protocol;
 using GameProtocolKit.Protocol.Packets;
+using GameProtocolKit.Protocol.Packets.Gameplay;
 using Synesthesia.Utils.Time;
 
 namespace GameProtocolKit.Server;
@@ -28,6 +30,35 @@ public abstract class ServerConnectionHandler(ProtocolServer server) : Connectio
     } = ConnectionPhase.Handshake;
 
     public TimeSpan Ping { get; set; } = 0.Milliseconds;
+
+    private long lastKeepAliveReceived = ProtocolUtils.Now();
+
+    private readonly BlitzMap<int, long> keepAliveSequence = new BlitzMap<int, long>();
+    private int keepAliveId;
+
+    public void SendKeepAliveRequest()
+    {
+        var now = ProtocolUtils.Now();
+        if ((now - lastKeepAliveReceived).Milliseconds > 10.Seconds)
+        {
+            packetContext.Disconnect("Timed out (Didn't respond for 10 sec)");
+            return;
+        }
+
+        var seq = keepAliveId++;
+        keepAliveSequence[seq] = ProtocolUtils.Now();
+        packetContext.SendPacket(new ClientboundKeepAliveRequest(seq));
+    }
+
+    public void HandleKeepAlive(int sequence)
+    {
+        if(!keepAliveSequence.Get(sequence, out var timestamp)) return;
+
+        var now = ProtocolUtils.Now();
+        lastKeepAliveReceived = now;
+        Ping = (now - timestamp).Milliseconds;
+        keepAliveSequence.Remove(sequence);
+    }
 
     public void FinishHandshake()
     {
@@ -59,6 +90,14 @@ public abstract class ServerConnectionHandler(ProtocolServer server) : Connectio
     {
         ChannelHandlerContext = context;
         packetContext = new PacketContext(this, Logger, ProtocolSide.Server);
+        ProtocolServer.Connections.Add(this);
         base.ChannelActive(context);
+    }
+
+    public override void ChannelInactive(IChannelHandlerContext context)
+    {
+        ProtocolServer.Connections.Remove(this);
+        keepAliveSequence.Clear();
+        base.ChannelInactive(context);
     }
 }

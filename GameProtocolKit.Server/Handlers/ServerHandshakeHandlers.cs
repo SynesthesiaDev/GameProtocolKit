@@ -31,5 +31,6 @@ public static class ServerHandshakeHandlers
         }
 
         context.SendPacket(new ClientboundHandshakeResponsePacket(GameProtocolKitConstants.PROTOCOL_VERSION, server.GameProtocolVersion));
+        context.GetServerHandler().FinishHandshake();
     }
 }
