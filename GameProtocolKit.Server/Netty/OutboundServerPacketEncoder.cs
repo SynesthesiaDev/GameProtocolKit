@@ -1,7 +1,9 @@
 ﻿using DotNetty.Codecs;
 using DotNetty.Transport.Channels;
 using GameProtocolKit.Protocol;
+using GameProtocolKit.Protocol.Exceptions;
 using GameProtocolKit.Protocol.Packets;
+using Synesthesia.Utils.Types;
 
 namespace GameProtocolKit.Server.Netty;
 
@@ -9,13 +11,28 @@ public class OutboundServerPacketEncoder(ProtocolServer protocolServer) : Messag
 {
     protected override void Encode(IChannelHandlerContext context, IPacket message, List<object> output)
     {
-        var type = message.GetType();
-        var id = protocolServer.ClientboundPacketRegistry.GetId(type);
-        var serializer = protocolServer.ClientboundPacketRegistry.GetSerializer(type);
+        try
+        {
+            var type = message.GetType();
 
-        var buffer = context.Allocator.Buffer();
-        serializer.Write(buffer, message);
+            if (!protocolServer.ClientboundPacketRegistry.HasType(type))
+            {
+                protocolServer.Logger.Error($"not in registry: {type.Name}");
+                throw new UnknownPacketException(IEither<int, Type>.Right(type));
+            }
 
-        output.Add(new WrappedPacket(id, buffer));
+            var id = protocolServer.ClientboundPacketRegistry.GetId(type);
+            var serializer = protocolServer.ClientboundPacketRegistry.GetSerializer(type);
+
+            var buffer = context.Allocator.Buffer();
+            serializer.Write(buffer, message);
+
+            output.Add(new WrappedPacket(id, buffer));
+        }
+        catch (Exception exception)
+        {
+            protocolServer.Logger.Exception(exception);
+            _ = context.CloseAsync();
+        }
     }
 }

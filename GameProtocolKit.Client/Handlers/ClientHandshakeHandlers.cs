@@ -1,5 +1,4 @@
 ﻿using GameProtocolKit.Protocol;
-using GameProtocolKit.Protocol.Packets.General;
 using GameProtocolKit.Protocol.Packets.Handshake;
 
 namespace GameProtocolKit.Client.Handlers;

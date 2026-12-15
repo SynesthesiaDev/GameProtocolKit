@@ -3,5 +3,5 @@
 public enum ProtocolSide
 {
     Server,
-    Client
+    Client,
 }

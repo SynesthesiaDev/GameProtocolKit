@@ -1,6 +1,5 @@
 ﻿using GameProtocolKit.Protocol.Handlers;
 using GameProtocolKit.Protocol.Packets.Gameplay;
-using GameProtocolKit.Protocol.Packets.General;
 using GameProtocolKit.Protocol.Packets.Handshake;
 
 namespace GameProtocolKit.Client.Handlers;
@@ -11,7 +10,8 @@ public static class PacketHandlers
     {
         packetRegistry.AddHandler<ClientboundHandshakeResponsePacket>(ClientHandshakeHandlers.HandleHandshake);
         packetRegistry.AddHandler<ClientboundHandshakeDisconnectPacket>(ClientHandshakeHandlers.HandleDisconnect);
-        packetRegistry.AddHandler<ClientboundKeepAliveRequest>(ClientGameplayHandlers.HandleKeepAliveRequest);
-    }
 
+        packetRegistry.AddHandler<ClientboundKeepAliveRequest>(ClientGameplayHandlers.HandleKeepAliveRequest);
+        packetRegistry.AddHandler<ClientboundGameplayDisconnectPacket>(ClientGameplayHandlers.HandleDisconnect);
+    }
 }

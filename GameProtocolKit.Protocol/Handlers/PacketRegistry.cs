@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using Faster.Map.Core;
+﻿using Faster.Map.Core;
 using GameProtocolKit.Protocol.Exceptions;
 using GameProtocolKit.Protocol.Extensions;
 using GameProtocolKit.Protocol.Packets;
@@ -43,7 +42,6 @@ public class PacketRegistry(ILoggerProxy logger, ProtocolSide side)
     /// <param name="currentPhase">The current <see cref="ConnectionPhase"/></param>
     /// <typeparam name="T">Packet type</typeparam>
     /// <returns>If packet is allowed in current connection phase</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsAllowed<T>(ConnectionPhase currentPhase) where T : IPacket
     {
         var type = typeof(T);
@@ -57,7 +55,6 @@ public class PacketRegistry(ILoggerProxy logger, ProtocolSide side)
     /// <param name="currentPhase">The current <see cref="ConnectionPhase"/></param>
     /// <typeparam name="T">Packet type</typeparam>
     /// <exception cref="InvalidPacketPhaseException">If packet is not allowed in current connection phase</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AssertPhase<T>(ConnectionPhase currentPhase) where T : IPacket
     {
         var type = typeof(T);
@@ -71,7 +68,6 @@ public class PacketRegistry(ILoggerProxy logger, ProtocolSide side)
     /// <param name="type">Type of the packet</param>
     /// <param name="currentPhase">The current <see cref="ConnectionPhase"/></param>
     /// <exception cref="InvalidPacketPhaseException">If packet is not allowed in current connection phase</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AssertPhase(Type type, ConnectionPhase currentPhase)
     {
         var packetPhase = typeToPhase.GetOrThrow(type);
@@ -101,15 +97,19 @@ public class PacketRegistry(ILoggerProxy logger, ProtocolSide side)
         a?.Handler = handler;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetId<T>() => GetId(typeof(T));
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int GetId(Type type) => typeToId[type];
+    public int GetId(Type type) => typeToId.GetOrThrow(type);
 
-    public ProtocolSerializer<T> GetSerializer<T>() where T : IProtocolObject => (ProtocolSerializer<T>)idToEntry[typeToId[typeof(T)]].Serializer;
+    public bool HasId(int id) => idToEntry.Contains(id);
 
-    public IProtocolSerializer GetSerializer(Type type) => (IProtocolSerializer)idToEntry[typeToId[type]].Serializer;
+    public bool HasType(Type type) => typeToId.Contains(type);
+
+    public bool HasType<T>() => typeToId.Contains(typeof(T));
+
+    public ProtocolSerializer<T> GetSerializer<T>() where T : IProtocolObject => (ProtocolSerializer<T>)idToEntry.GetOrThrow(typeToId.GetOrThrow(typeof(T))).Serializer;
+
+    public IProtocolSerializer GetSerializer(Type type) => (IProtocolSerializer)idToEntry.GetOrThrow(typeToId.GetOrThrow(type)).Serializer;
 
     /// <summary>
     /// Unwraps the packet, asserts the connection phase and handles it via registered handler

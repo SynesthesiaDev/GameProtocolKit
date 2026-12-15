@@ -3,6 +3,7 @@ using DotNetty.Handlers.Tls;
 using DotNetty.Transport.Bootstrapping;
 using DotNetty.Transport.Channels;
 using DotNetty.Transport.Channels.Sockets;
+using GameProtocolKit.Protocol;
 using GameProtocolKit.Protocol.Netty;
 using Synesthesia.Utils.Tasks;
 
@@ -39,13 +40,13 @@ public class NettyServer(ProtocolServer protocolServer)
                     pipeline.AddLast("tls", TlsHandler.Server(ProtocolServer.Certificate));
 
                     // Inbound
-                    pipeline.AddLast(new InboundFrameDecoder());
-                    pipeline.AddLast(new InboundWrappedPacketDecoder());
+                    pipeline.AddLast(new InboundFrameDecoder(ProtocolServer.Logger));
+                    pipeline.AddLast(new InboundWrappedPacketDecoder(ProtocolServer.Logger));
                     pipeline.AddLast(ProtocolServer.ConnectionHandlerConstructor.Invoke(ProtocolServer));
 
                     // Outbound
-                    pipeline.AddLast(new OutboundLengthPrepender());
-                    pipeline.AddLast(new OutboundWrappedPacketEncoder());
+                    pipeline.AddLast(new OutboundLengthPrepender(ProtocolServer.Logger));
+                    pipeline.AddLast(new OutboundWrappedPacketEncoder(ProtocolSide.Client, ProtocolServer.Logger, ProtocolServer.ClientboundPacketRegistry, ProtocolServer.ServerboundPacketRegistry));
                     pipeline.AddLast(new OutboundServerPacketEncoder(ProtocolServer));
 
                 }));

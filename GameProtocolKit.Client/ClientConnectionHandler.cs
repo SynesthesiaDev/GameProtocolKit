@@ -55,6 +55,11 @@ public abstract class ClientConnectionHandler(ProtocolClient client) : Connectio
         base.ChannelActive(context);
     }
 
+    public override void Disconnect(string reason)
+    {
+        throw new NotSupportedException();
+    }
+
     public virtual void OnConnected()
     {
         packetContext.SendPacket(new ServerboundHandshakeRequestPacket(GameProtocolKitConstants.PROTOCOL_VERSION, ProtocolClient.GameProtocolVersion));

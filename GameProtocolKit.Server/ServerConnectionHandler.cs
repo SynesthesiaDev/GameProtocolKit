@@ -3,6 +3,7 @@ using Faster.Map.Core;
 using GameProtocolKit.Protocol;
 using GameProtocolKit.Protocol.Packets;
 using GameProtocolKit.Protocol.Packets.Gameplay;
+using GameProtocolKit.Protocol.Packets.Handshake;
 using Synesthesia.Utils.Time;
 
 namespace GameProtocolKit.Server;
@@ -79,6 +80,21 @@ public abstract class ServerConnectionHandler(ProtocolServer server) : Connectio
         {
             msg.Data.Release();
         }
+    }
+
+    public override void Disconnect(string reason)
+    {
+        IPacket packet = ConnectionPhase switch
+        {
+            ConnectionPhase.Handshake => new ClientboundHandshakeDisconnectPacket(reason),
+            ConnectionPhase.Gameplay => new ClientboundGameplayDisconnectPacket(reason),
+            _ => throw new ArgumentOutOfRangeException(nameof(ConnectionPhase))
+        };
+
+        Logger.Verbose($"(Server) Connection with {ChannelHandlerContext.Channel.RemoteAddress} closed with reason: {reason}");
+
+        packetContext.SendPacket(packet);
+        _ = ChannelHandlerContext.CloseAsync();
     }
 
     /// <summary>

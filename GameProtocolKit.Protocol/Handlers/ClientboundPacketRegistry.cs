@@ -1,5 +1,4 @@
 ﻿using GameProtocolKit.Protocol.Packets.Gameplay;
-using GameProtocolKit.Protocol.Packets.General;
 using GameProtocolKit.Protocol.Packets.Handshake;
 
 namespace GameProtocolKit.Protocol.Handlers;
@@ -12,5 +11,6 @@ public class ClientboundPacketRegistry : PacketRegistry
         Register(ClientboundHandshakeDisconnectPacket.SERIALIZER, ConnectionPhase.Handshake);
 
         Register(ClientboundKeepAliveRequest.SERIALIZER, ConnectionPhase.Gameplay);
+        Register(ClientboundGameplayDisconnectPacket.SERIALIZER, ConnectionPhase.Gameplay);
     }
 }

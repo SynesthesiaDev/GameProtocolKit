@@ -1,5 +1,4 @@
 ﻿using DotNetty.Transport.Channels;
-using GameProtocolKit.Protocol.Packets.General;
 
 namespace GameProtocolKit.Protocol;
 
@@ -17,11 +16,5 @@ public class PacketContext(ConnectionHandler connectionHandler, ILoggerProxy log
         _ = ChannelHandlerContext.Channel.WriteAndFlushAsync(packet);
     }
 
-    public void Disconnect(string reason)
-    {
-        SendPacket(new ClientboundHandshakeDisconnectPacket(reason));
-
-        _ = ChannelHandlerContext.CloseAsync();
-        Logger.Verbose($"({side.ToString()}) Connection closed with reason: {reason}");
-    }
+    public void Disconnect(string reason) => ConnectionHandler.Disconnect(reason);
 }

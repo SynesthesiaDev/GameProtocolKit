@@ -14,6 +14,6 @@ public static class CryptoUtils
             DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(10));
 
         // need to export and load again cause windows...
-        return X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx), null);
+        return X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx), password: null);
     }
 }

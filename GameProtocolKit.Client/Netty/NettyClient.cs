@@ -15,7 +15,7 @@ public class NettyClient(ProtocolClient client) : IDisposable
     private IEventLoopGroup group = null!;
     private ClientConnectionHandler connectionHandler = null!;
 
-    private readonly ILoggerProxy Logger = client.Logger;
+    private readonly ILoggerProxy logger = client.Logger;
 
     public async Task StartAsync()
     {
@@ -29,17 +29,17 @@ public class NettyClient(ProtocolClient client) : IDisposable
             {
                 var pipeline = ch.Pipeline;
                 pipeline.AddLast("tls", new TlsHandler(
-                    stream => new SslStream(stream, true, (_, _, _, _) => true), // accept ANY certificate (for now... better than nothing)
+                    stream => new SslStream(stream, true, (_, _, _, _) => true), // accept ANY certificate (for now... better than nothing) TODO
                     new ClientTlsSettings("ProtocolServer")));
 
                 // Inbound
-                pipeline.AddLast(new InboundFrameDecoder());
-                pipeline.AddLast(new InboundWrappedPacketDecoder());
+                pipeline.AddLast(new InboundFrameDecoder(client.Logger));
+                pipeline.AddLast(new InboundWrappedPacketDecoder(client.Logger));
                 pipeline.AddLast(connectionHandler = client.ConnectionHandlerConstructor.Invoke(client));
 
                 // Outbound
-                pipeline.AddLast(new OutboundLengthPrepender());
-                pipeline.AddLast(new OutboundWrappedPacketEncoder());
+                pipeline.AddLast(new OutboundLengthPrepender(client.Logger));
+                pipeline.AddLast(new OutboundWrappedPacketEncoder(ProtocolSide.Client, client.Logger, client.ClientboundPacketRegistry, client.ServerboundPacketRegistry));
                 pipeline.AddLast(new OutboundClientPacketEncoder(client));
 
             }));
@@ -47,7 +47,7 @@ public class NettyClient(ProtocolClient client) : IDisposable
         try
         {
             var endpoint = new IPEndPoint(IPAddress.Parse(client.IpAddress), client.Port);
-            Logger.Debug($"Attempting connection to {client.IpAddress}:{client.Port}..");
+            logger.Debug($"Attempting connection to {client.IpAddress}:{client.Port}..");
 
             var connectTask = bootstrap.ConnectAsync(endpoint);
             var timeoutTask = Task.Delay(5000);
@@ -57,20 +57,20 @@ public class NettyClient(ProtocolClient client) : IDisposable
             if (completed == connectTask)
             {
                 channel = await connectTask;
-                Logger.Debug($"Connected to server at {client.IpAddress}:{client.Port}");
+                logger.Debug($"Connected to server at {client.IpAddress}:{client.Port}");
                 connectionHandler.OnConnected();
                 _ = waitForCloseAsync();
             }
             else
             {
-                Logger.Error("Failed to connect.. connection timed out");
+                logger.Error("Failed to connect.. connection timed out");
                 throw new TimeoutException("Connection timed out");
             }
         }
         catch (Exception exception)
         {
-            Logger.Error($"Connection failed: {exception.GetType().Name}: {exception.Message}");
-            Logger.Exception(exception);
+            logger.Error($"Connection failed: {exception.GetType().Name}: {exception.Message}");
+            logger.Exception(exception);
             await group.ShutdownGracefullyAsync();
             throw;
         }
@@ -84,12 +84,10 @@ public class NettyClient(ProtocolClient client) : IDisposable
         }
         finally
         {
-            Logger.Verbose("Disconnected, event loop shut down");
+            logger.Verbose("Disconnected, event loop shut down");
             Dispose();
         }
     }
-
-
 
     public void Dispose()
     {

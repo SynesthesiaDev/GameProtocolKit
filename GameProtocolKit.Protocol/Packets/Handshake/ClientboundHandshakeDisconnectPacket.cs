@@ -1,6 +1,6 @@
 ﻿using Codon.Binary;
 
-namespace GameProtocolKit.Protocol.Packets.General;
+namespace GameProtocolKit.Protocol.Packets.Handshake;
 
 public record ClientboundHandshakeDisconnectPacket(string Reason) : IPacket
 {

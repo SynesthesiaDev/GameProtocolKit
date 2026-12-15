@@ -10,6 +10,8 @@ public abstract class ConnectionHandler(ILoggerProxy logger) : SimpleChannelInbo
 
     public readonly ILoggerProxy Logger = logger;
 
+    public abstract void Disconnect(string reason);
+
     public override void UserEventTriggered(IChannelHandlerContext context, object evt)
     {
         if (evt is TlsHandshakeCompletionEvent tls)
@@ -21,6 +23,6 @@ public abstract class ConnectionHandler(ILoggerProxy logger) : SimpleChannelInbo
     public override void ExceptionCaught(IChannelHandlerContext context, Exception exception)
     {
         Logger.Exception(exception);
-        context.CloseAsync();
+        _ = context.CloseAsync();
     }
 }

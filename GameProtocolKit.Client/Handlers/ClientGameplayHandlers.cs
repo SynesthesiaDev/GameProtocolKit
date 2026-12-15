@@ -9,4 +9,9 @@ public static class ClientGameplayHandlers
     {
         context.SendPacket(new ServerboundKeepAliveResponse(request.Sequence));
     }
+
+    public static void HandleDisconnect(ClientboundGameplayDisconnectPacket packet, PacketContext context)
+    {
+        context.Logger.Error($"Disconnected from server: {packet.Reason}");
+    }
 }

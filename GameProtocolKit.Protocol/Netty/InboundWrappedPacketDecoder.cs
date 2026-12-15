@@ -5,7 +5,7 @@ using GameProtocolKit.Protocol.Packets;
 
 namespace GameProtocolKit.Protocol.Netty;
 
-public class InboundWrappedPacketDecoder : ByteToMessageDecoder
+public class InboundWrappedPacketDecoder(ILoggerProxy logger) : ByteToMessageDecoder
 {
     protected override void Decode(IChannelHandlerContext context, IByteBuffer input, List<object> output)
     {
@@ -16,7 +16,8 @@ public class InboundWrappedPacketDecoder : ByteToMessageDecoder
         }
         catch (Exception exception)
         {
-            context.FireExceptionCaught(exception);
+            logger.Exception(exception);
+            _ = context.CloseAsync();
         }
     }
 }

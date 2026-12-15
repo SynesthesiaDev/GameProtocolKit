@@ -3,5 +3,5 @@
 public enum ConnectionPhase
 {
     Handshake,
-    Gameplay
+    Gameplay,
 }
